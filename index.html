@@ -454,8 +454,8 @@
             }
           }
           let extra = '';
-          if (data.history113) extra += `<br>113年曾參與主題：<strong>${data.history113}</strong>`;
-          if (data.roleNote) extra += `（${data.roleNote}）`;
+if (data.history113) extra += `<br>113年曾參與主題：<strong>${data.history113}</strong>${data.roleNote ? '（' + data.roleNote + '）' : ''}`;
+if (data.history115) extra += `<br>115年大會師論壇：<strong>${data.history115}</strong>`;
           showBox(statusEl, 'ok', `歡迎回來，<strong>${name}</strong>！已為您帶入過往紀錄${extra}。<br>請在下方點選想報名的議題。`);
         } else {
           lookupMeta.identity = '新血／未查得紀錄';
