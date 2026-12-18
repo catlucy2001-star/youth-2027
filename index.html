@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 忠恕青年小會師｜十組分工與重大議題報名</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #ffffff;
+      --primary: #1e5f74;
+      --primary-dark: #144352;
+      --accent: #d9822b;
+      --text: #222a2f;
+      --muted: #5d6a72;
+      --border: #dfd8ca;
+      --ok-bg: #e7f4ee;
+      --ok-text: #1c6b47;
+      --full-bg: #fbeaea;
+      --full-text: #a53030;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 28px 18px 24px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      letter-spacing: 0.5px;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.98rem;
+      opacity: 0.92;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 60px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+    .progress-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .progress-bar {
+      height: 12px;
+      background: #e9e4d9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.4s ease;
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #c9c1b2;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .search-row input { flex: 1; min-width: 200px; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 14px;
+      font-size: 1.08rem;
+    }
+    .btn-accent:disabled {
+      background: #b9b2a6;
+      cursor: not-allowed;
+    }
+    .status-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      display: none;
+    }
+    .status-info { background: #eaf3f7; color: var(--primary-dark); border: 1px solid #bddae5; }
+    .status-warn { background: #fff5e5; color: #8a5300; border: 1px solid #f0d098; }
+    .status-ok   { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #b5dec9; }
+    .status-err  { background: var(--full-bg); color: var(--full-text); border: 1px solid #e6b8b8; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chip {
+      background: #efeae0;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+    .topic-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .topic-card:hover:not(.full) {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .topic-card.selected {
+      border-color: var(--accent);
+      background: #fffaf2;
+      box-shadow: 0 0 0 2px rgba(217,130,43,0.2);
+    }
+    .topic-card.full {
+      background: #f5f3ef;
+      opacity: 0.68;
+      cursor: not-allowed;
+    }
+    .topic-group-badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #e9f2f5;
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .topic-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .topic-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .topic-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .badge-ok { color: var(--ok-text); background: var(--ok-bg); padding: 2px 8px; border-radius: 999px; font-size: 0.82rem; }
+    .badge-full { color: var(--full-text); background: var(--full-bg); padding: 2px 8px; border-radius: 999px; font-size: 0.82rem; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--primary-dark);
+    }
+    .hidden { display: none !important; }
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>2027 忠恕青年小會師｜十組分工報名</h1>
+    <p>116.02.27–28 安東道場・瑞周天曉遊學交流｜10 大組・14 議題・50 組共 250 人</p>
+  </header>
+
+  <div class="container">
+    <!-- 總進度 -->
+    <section class="panel">
+      <div class="progress-wrap">
+        <span>全體報名即時進度</span>
+        <span id="totalProgressText">載入名額中...</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="totalProgressFill"></div>
+      </div>
+    </section>
+
+    <!-- 步驟 1：輸入姓名查詢 -->
+    <section class="panel">
+      <h2>步驟 1｜輸入姓名查詢紀錄</h2>
+      <div class="search-row">
+        <input type="text" id="lookupName" placeholder="請輸入您的中文姓名（例如：許玉鈴）" />
+        <button class="btn-primary" id="btnLookup" type="button">查詢資料</button>
+      </div>
+      <div id="lookupStatus" class="status-box"></div>
+    </section>
+
+    <!-- 步驟 2：挑選十組分工與議題 -->
+    <section class="panel">
+      <h2>步驟 2｜選擇您想參與的議題（點擊卡片）</h2>
+      <div class="filter-bar">
+        <button type="button" class="chip active" data-filter="all">全部顯示 (14)</button>
+        <button type="button" class="chip" data-filter="open">僅看尚有名額</button>
+      </div>
+      <div id="topicGrid" class="topic-grid"></div>
+    </section>
+
+    <!-- 步驟 3：填寫並送出報名 -->
+    <section class="panel">
+      <h2>步驟 3｜確認資料並送出報名</h2>
+      <form id="signupForm">
+        <div class="form-grid">
+          <div>
+            <label for="formName">姓名 *</label>
+            <input type="text" id="formName" required placeholder="請先在上方查詢或直接填寫" />
+          </div>
+          <div>
+            <label for="formArea">所屬區域 *</label>
+            <select id="formArea" required>
+              <option value="">請選擇區域</option>
+              <option value="板橋區">板橋區</option>
+              <option value="三重區">三重區</option>
+              <option value="松山區">松山區</option>
+              <option value="士林區">士林區</option>
+              <option value="萬華區">萬華區</option>
+              <option value="新店區">新店區</option>
+              <option value="樹林區">樹林區</option>
+              <option value="林口區">林口區</option>
+              <option value="中南區">中南區</option>
+              <option value="雙溪區">雙溪區</option>
+              <option value="其他區域">其他區域</option>
+            </select>
+          </div>
+          <div>
+            <label for="formTopic">已選擇議題 *</label>
+            <input type="text" id="formTopic" readonly required placeholder="請點選上方議題卡片" />
+          </div>
+          <div>
+            <label for="formRole">角色意願</label>
+            <select id="formRole">
+              <option value="組員（一起交流學習）">組員（一起交流學習）</option>
+              <option value="組長（願意帶 4 位夥伴同行）">組長（願意帶 4 位夥伴同行）</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label for="formNote">備註（例如想同行夥伴姓名、交通需求等）</label>
+          <textarea id="formNote" rows="2" placeholder="無特殊需求可留空"></textarea>
+        </div>
+        <button type="submit" class="btn-accent" id="btnSubmit">確認送出報名</button>
+        <div id="submitStatus" class="status-box"></div>
+      </form>
+    </section>
+
+    <div class="footer-note">瑞周天曉青年工作小組｜資料即時同步至 Google 試算表</div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbya-ShbZbS45hxdJxMs2f2ftmtr2ml8IeL3h3Ri8Jqx-1P7mnj25jwBq06ZDEVlzRSZ/exec';
+
+    const TOPIC_META = [
+      { group: '道務組', topic: '開拓道務辦道量能', groups: 5, quota: 25, desc: '研擬與推動道務開創、推廣方案及相關規劃。' },
+      { group: '道務組', topic: '壇辦班運作', groups: 5, quota: 25, desc: '研擬與推動道務開創、推廣方案及相關規劃。' },
+      { group: '班務組', topic: '帶班要領', groups: 2, quota: 10, desc: '策劃與執行各類班程與人才培訓，聖訓資料建檔。' },
+      { group: '班務組', topic: '講師訓練', groups: 2, quota: 10, desc: '策劃與執行各類班程與人才培訓，聖訓資料建檔。' },
+      { group: '人資組', topic: '如何應變AI時代', groups: 2, quota: 10, desc: '人資整理與分析。' },
+      { group: '文宣組', topic: '尊師重道', groups: 5, quota: 25, desc: '文書資料美編與檔案。' },
+      { group: '活動組', topic: '青年開展與成全', groups: 5, quota: 25, desc: '動態活動及班程設計及活動人才培訓。' },
+      { group: '服務組', topic: '家壇活化', groups: 5, quota: 25, desc: '接待禮節及迎賓安排，營隊、法會、班程之服務工作。' },
+      { group: '總務組', topic: '臨終關懷', groups: 2, quota: 10, desc: '課堂、佛堂庶務管理、交通引導、素食餐飲炊事。' },
+      { group: '總務組', topic: '內德修為', groups: 2, quota: 10, desc: '課堂、佛堂庶務管理、交通引導、素食餐飲炊事。' },
+      { group: '大事紀組', topic: 'e化弘法', groups: 3, quota: 15, desc: '記錄、彙整道場重要歷程、活動與影音記事。' },
+      { group: '社服組', topic: '關懷據點', groups: 2, quota: 10, desc: '青年志工及道親疾病慰問、慈善救助、助念關懷。' },
+      { group: '社教組', topic: '開荒佈道(含國內外)', groups: 5, quota: 25, desc: '推展讀經、教育推廣與文化課程。' },
+      { group: '社教組', topic: '愿力超能量', groups: 5, quota: 25, desc: '推展讀經、教育推廣與文化課程。' }
+    ];
+
+    let currentCounts = {};
+    let selectedTopic = '';
+    let currentFilter = 'all';
+    let lookupMeta = { identity: '新血／未查得紀錄', history113: '' };
+
+    const gridEl = document.getElementById('topicGrid');
+    const totalProgressText = document.getElementById('totalProgressText');
+    const totalProgressFill = document.getElementById('totalProgressFill');
+
+    function showBox(el, type, html) {
+      el.className = 'status-box status-' + type;
+      el.innerHTML = html;
+      el.style.display = 'block';
+    }
+
+    function updateProgress() {
+      const total = 250;
+      let signed = 0;
+      TOPIC_META.forEach(t => signed += (currentCounts[t.topic] || 0));
+      totalProgressText.textContent = `${signed} / ${total} 人（尚缺 ${Math.max(0, total - signed)} 人）`;
+      totalProgressFill.style.width = Math.min(100, (signed / total) * 100) + '%';
+    }
+
+    function renderTopics() {
+      gridEl.innerHTML = '';
+      TOPIC_META.forEach(t => {
+        const count = currentCounts[t.topic] || 0;
+        const remain = Math.max(0, t.quota - count);
+        const isFull = remain <= 0;
+        if (currentFilter === 'open' && isFull) return;
+
+        const card = document.createElement('div');
+        card.className = 'topic-card' + (isFull ? ' full' : '') + (selectedTopic === t.topic ? ' selected' : '');
+        card.innerHTML = `
+          <div>
+            <span class="topic-group-badge">${t.group}</span>
+            <div class="topic-title">${t.topic}</div>
+            <div class="topic-desc">${t.desc}</div>
+          </div>
+          <div class="topic-meta">
+            <span>${t.groups} 組（${count} / ${t.quota} 人）</span>
+            <span class="${isFull ? 'badge-full' : 'badge-ok'}">${isFull ? '已額滿' : '剩 ' + remain + ' 人'}</span>
+          </div>
+        `;
+        if (!isFull) {
+          card.addEventListener('click', () => {
+            selectedTopic = t.topic;
+            document.getElementById('formTopic').value = t.topic;
+            renderTopics();
+          });
+        }
+        gridEl.appendChild(card);
+      });
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch(`${API_URL}?action=status`);
+        const data = await res.json();
+        if (data.ok && data.counts) {
+          currentCounts = data.counts;
+        }
+      } catch (e) {
+        totalProgressText.textContent = '名額讀取失敗，請稍後重新整理';
+      }
+      updateProgress();
+      renderTopics();
+    }
+
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderTopics();
+      });
+    });
+
+    document.getElementById('btnLookup').addEventListener('click', async () => {
+      const name = document.getElementById('lookupName').value.trim();
+      const statusEl = document.getElementById('lookupStatus');
+      if (!name) {
+        showBox(statusEl, 'warn', '請先輸入您的姓名再按查詢喔！');
+        return;
+      }
+      showBox(statusEl, 'info', '查詢中，請稍候...');
+      document.getElementById('formName').value = name;
+      try {
+        const res = await fetch(`${API_URL}?action=lookup&name=${encodeURIComponent(name)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          showBox(statusEl, 'err', data.message || '查詢失敗');
+          return;
+        }
+        if (data.alreadySignedUp) {
+          showBox(statusEl, 'warn', `您已完成報名囉！目前登記議題為：<strong>${data.signedTopic}</strong>。若需調整請聯繫組長或管理員。`);
+        } else if (data.found) {
+          lookupMeta.identity = '113/115年既有名單';
+          lookupMeta.history113 = data.history113 || '';
+          if (data.area) {
+            const areaSel = document.getElementById('formArea');
+            for (let opt of areaSel.options) {
+              if (data.area.includes(opt.value.replace('區', '')) && opt.value) {
+                areaSel.value = opt.value;
+                break;
+              }
+            }
+          }
+          let extra = '';
+          if (data.history113) extra += `<br>113年曾參與主題：<strong>${data.history113}</strong>`;
+          if (data.roleNote) extra += `（${data.roleNote}）`;
+          showBox(statusEl, 'ok', `歡迎回來，<strong>${name}</strong>！已為您帶入過往紀錄${extra}。<br>請在下方點選想報名的議題。`);
+        } else {
+          lookupMeta.identity = '新血／未查得紀錄';
+          lookupMeta.history113 = '';
+          showBox(statusEl, 'info', `查無 <strong>${name}</strong> 的過往大會師紀錄，歡迎新朋友加入！請在下方選擇「所屬區域」與「議題」即可報名。`);
+        }
+      } catch (err) {
+        showBox(statusEl, 'err', '連線異常，請稍後再試或直接填寫下方表單。');
+      }
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitStatus = document.getElementById('submitStatus');
+      const btn = document.getElementById('btnSubmit');
+      const topic = document.getElementById('formTopic').value.trim();
+      const name = document.getElementById('formName').value.trim();
+      const area = document.getElementById('formArea').value.trim();
+
+      if (!topic) {
+        showBox(submitStatus, 'warn', '請先在上方步驟 2 點選一個議題卡片！');
+        return;
+      }
+
+      const topicDef = TOPIC_META.find(t => t.topic === topic);
+      btn.disabled = true;
+      btn.textContent = '送出報名中...';
+      showBox(submitStatus, 'info', '正在寫入報名資料，請稍候...');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            name,
+            area,
+            identity: lookupMeta.identity,
+            history113: lookupMeta.history113,
+            group: topicDef ? topicDef.group : '',
+            topic,
+            role: document.getElementById('formRole').value,
+            note: document.getElementById('formNote').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          if (data.counts) currentCounts = data.counts;
+          updateProgress();
+          renderTopics();
+          showBox(submitStatus, 'ok', `🎉 報名成功！<strong>${name}</strong> 已加入「<strong>${topicDef.group}｜${topic}</strong>」。`);
+          document.getElementById('formNote').value = '';
+        } else {
+          showBox(submitStatus, 'err', data.message || '報名失敗，請稍後再試。');
+        }
+      } catch (err) {
+        showBox(submitStatus, 'err', '送出失敗，請檢查網路連線或確認 Apps Script 部署權限為「所有人」。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '確認送出報名';
+      }
+    });
+
+    loadStatus();
+  </script>
+</body>
+</html>
