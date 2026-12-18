@@ -44,6 +44,34 @@
       font-size: 0.98rem;
       opacity: 0.92;
     }
+    header {
+      position: relative;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 28px 18px 24px;
+      text-align: center;
+    }
+    .checkin-nav-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .checkin-nav-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    @media (max-width: 520px) {
+      header { padding-top: 52px; }
+    }
     .container {
       max-width: 960px;
       margin: 0 auto;
