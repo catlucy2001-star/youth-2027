@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 忠恕青年小會師｜個人自助報到</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #ffffff;
+      --primary: #1e5f74;
+      --primary-dark: #144352;
+      --accent: #d9822b;
+      --ok-bg: #e7f4ee;
+      --ok-text: #1c6b47;
+      --err-bg: #fbeaea;
+      --err-text: #a53030;
+      --border: #dfd8ca;
+      --text: #222a2f;
+      --muted: #5d6a72;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 26px 18px 22px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    header p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #c9c1b2;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      transition: opacity 0.2s;
+    }
+    button:disabled { background: #b9b2a6; cursor: not-allowed; }
+    .msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    .msg.err { background: var(--err-bg); color: var(--err-text); border: 1px solid #e6b8b8; }
+    .msg.info { background: #eaf3f7; color: var(--primary-dark); border: 1px solid #bddae5; }
+
+    /* 電子識別卡 */
+    .pass-card {
+      text-align: center;
+      display: none;
+    }
+    .pass-badge {
+      display: inline-block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .pass-name {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 4px 0 2px;
+    }
+    .pass-area {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .pass-info {
+      background: #f9f7f2;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      margin-bottom: 16px;
+    }
+    .pass-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #eee9df;
+      gap: 10px;
+    }
+    .pass-row:last-child { border-bottom: none; }
+    .pass-label { color: var(--muted); font-size: 0.92rem; white-space: nowrap; }
+    .pass-val { font-weight: 700; text-align: right; color: var(--text); }
+    .tip {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>2027 忠恕青年小會師｜報到</h1>
+    <p>116.02.27–28 安東道場・個人手機自助報到（限本人）</p>
+  </header>
+
+  <div class="container">
+    <!-- 報到表單 -->
+    <section class="panel" id="checkinFormPanel">
+      <p style="margin-top:0; color:#5d6a72; font-size:0.95rem;">
+        請輸入您的<strong>姓名</strong>與<strong>所屬區域</strong>完成報到。成功後本手機將直接顯示您的電子識別卡。
+      </p>
+      <form id="checkinForm">
+        <label for="nameInput">姓名 *</label>
+        <input type="text" id="nameInput" required placeholder="請輸入中文全名" autocomplete="name" />
+
+        <label for="areaSelect">所屬區域 *</label>
+        <select id="areaSelect" required>
+          <option value="">請選擇區域</option>
+          <option value="板橋區">板橋區</option>
+          <option value="三重區">三重區</option>
+          <option value="松山區">松山區</option>
+          <option value="士林區">士林區</option>
+          <option value="萬華區">萬華區</option>
+          <option value="新店區">新店區</option>
+          <option value="樹林區">樹林區</option>
+          <option value="林口區">林口區</option>
+          <option value="中南區">中南區</option>
+          <option value="雙溪區">雙溪區</option>
+          <option value="其他區域">其他區域</option>
+        </select>
+
+        <button type="submit" id="btnCheckin">確認完成報到</button>
+      </form>
+      <div id="statusMsg" class="msg"></div>
+    </section>
+
+    <!-- 已報到電子識別卡 -->
+    <section class="panel pass-card" id="passPanel">
+      <div class="pass-badge">✅ 已完成本人報到</div>
+      <div class="pass-name" id="pName"></div>
+      <div class="pass-area" id="pArea"></div>
+      <div class="pass-info">
+        <div class="pass-row">
+          <span class="pass-label">組別編號</span>
+          <span class="pass-val" id="pTeamNo"></span>
+        </div>
+        <div class="pass-row">
+          <span class="pass-label">對應十組</span>
+          <span class="pass-val" id="pGroup"></span>
+        </div>
+        <div class="pass-row">
+          <span class="pass-label">參與議題</span>
+          <span class="pass-val" id="pTopic"></span>
+        </div>
+        <div class="pass-row">
+          <span class="pass-label">角色</span>
+          <span class="pass-val" id="pRole"></span>
+        </div>
+        <div class="pass-row">
+          <span class="pass-label">報到時間</span>
+          <span class="pass-val" id="pTime"></span>
+        </div>
+      </div>
+      <div class="tip">歡迎蒞臨！建議截圖保存此畫面，方便查找組別與座位。</div>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbya-ShbZbS45hxdJxMs2f2ftmtr2ml8IeL3h3Ri8Jqx-1P7mnj25jwBq06ZDEVlzRSZ/exec';
+    const STORAGE_KEY = 'youth_2027_checked_profile';
+
+    const formPanel = document.getElementById('checkinFormPanel');
+    const passPanel = document.getElementById('passPanel');
+    const statusMsg = document.getElementById('statusMsg');
+
+    function showPass(profile) {
+      document.getElementById('pName').textContent = profile.name || '';
+      document.getElementById('pArea').textContent = profile.area || '';
+      document.getElementById('pTeamNo').textContent = profile.teamNo || '待現場分配';
+      document.getElementById('pGroup').textContent = profile.group || '-';
+      document.getElementById('pTopic').textContent = profile.topic || '-';
+      document.getElementById('pRole').textContent = profile.role || '-';
+      document.getElementById('pTime').textContent = profile.time || '-';
+      formPanel.style.display = 'none';
+      passPanel.style.display = 'block';
+    }
+
+    function showMsg(type, text) {
+      statusMsg.className = 'msg ' + type;
+      statusMsg.textContent = text;
+      statusMsg.style.display = 'block';
+    }
+
+    // 若本手機已完成報到，直接鎖定顯示本人電子識別卡
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        showPass(JSON.parse(saved));
+      }
+    } catch (e) {}
+
+    document.getElementById('checkinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('nameInput').value.trim();
+      const area = document.getElementById('areaSelect').value.trim();
+      const btn = document.getElementById('btnCheckin');
+
+      if (!name || !area) {
+        showMsg('err', '請填寫姓名並選擇所屬區域');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '報到處理中...';
+      showMsg('info', '正在核對您的報名資料，請稍候...');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'selfCheckin',
+            name: name,
+            area: area
+          })
+        });
+        const data = await res.json();
+        if (data.ok && data.profile) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.profile));
+          } catch (e) {}
+          showPass(data.profile);
+        } else {
+          showMsg('err', data.message || '報到失敗，請洽服務台協助。');
+        }
+      } catch (err) {
+        showMsg('err', '連線異常，請確認網路後再試一次。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '確認完成報到';
+      }
+    });
+  </script>
+</body>
+</html>
