@@ -548,6 +548,24 @@ if (data.history115) extra += `<br>115年大會師論壇：<strong>${data.histor
     });
 
     loadStatus();
+    // 自動接收冬令營帶過來的姓名與區域參數（例如 ?name=許玉鈴&area=板橋）
+    const params = new URLSearchParams(window.location.search);
+    const preName = (params.get('name') || '').trim();
+    const preArea = (params.get('area') || '').trim();
+    if (preName) {
+      document.getElementById('lookupName').value = preName;
+      document.getElementById('formName').value = preName;
+      document.getElementById('btnLookup').click(); // 自動觸發查詢 113+115 年紀錄
+    }
+    if (preArea) {
+      const areaSel = document.getElementById('formArea');
+      for (let opt of areaSel.options) {
+        if (opt.value && opt.value.includes(preArea.replace('區', ''))) {
+          areaSel.value = opt.value;
+          break;
+        }
+      }
+    }
   </script>
 </body>
 </html>
