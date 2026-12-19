@@ -210,8 +210,8 @@
   </div>
 
   <script>
-    // ★ 請換成您的 youth-2027 Apps Script 部署網址
-    const GAS_API_URL = 'https://script.google.com/macros/s/您的部署ID/exec';
+    // ★ 已填入 youth-2027 正式部署的 Apps Script 網址
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbya-ShbZbS45hxdJxMs2f2ftmtr2ml8IeL3h3Ri8Jqx-1P7mnj25jwBq06ZDEVlzRSZ/exec';
 
     let currentDay = '2/28';
 
@@ -257,6 +257,7 @@
       try {
         const res = await fetch(GAS_API_URL, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'selfCheckin',
             day: currentDay,
