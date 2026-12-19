@@ -3,161 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>先天 vs. 瑞周天曉青年遊學營｜個人自助報到</title>
+  <title>青年小會師｜雙日自助報到</title>
   <style>
-    :root {
-      --bg: #f6f3ec;
-      --card: #ffffff;
-      --primary: #1e5f74;
-      --primary-dark: #144352;
-      --accent: #d9822b;
-      --ok-bg: #e7f4ee;
-      --ok-text: #1c6b47;
-      --err-bg: #fbeaea;
-      --err-text: #a53030;
-      --border: #dfd8ca;
-      --text: #222a2f;
-      --muted: #5d6a72;
-    }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      font-size: 16px;
+      padding: 16px;
+      background: #f4f6f4;
+      color: #222;
+      display: flex;
+      justify-content: center;
     }
-    header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 26px 18px 22px;
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #2e7d32;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0 0 6px;
+      color: #1b5e20;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #666;
+      margin: 0 0 18px;
+    }
+
+    /* 日期切換按鈕 */
+    .day-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .day-btn {
+      flex: 1;
+      padding: 12px 10px;
+      border: 2px solid #dcdcdc;
+      border-radius: 12px;
+      background: #fafafa;
+      color: #555;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
       text-align: center;
     }
-    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    header p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 20px 16px 60px;
+    .day-btn small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      margin-top: 3px;
+      opacity: 0.85;
     }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 20px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    .day-btn.active {
+      border-color: #2e7d32;
+      background: #eef7ef;
+      color: #1b5e20;
+    }
+
+    /* 表單欄位 */
+    .form-group {
+      margin-bottom: 16px;
     }
     label {
       display: block;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 600;
       margin-bottom: 6px;
-      color: var(--primary-dark);
     }
-    input[type="text"], select {
+    input, select {
       width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #c9c1b2;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1.5px solid #cfd8dc;
       border-radius: 10px;
-      font-size: 1.05rem;
-      font-family: inherit;
-      margin-bottom: 14px;
+      outline: none;
       background: #fff;
     }
-    button {
+    input:focus, select:focus {
+      border-color: #2e7d32;
+    }
+    .submit-btn {
       width: 100%;
       padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: #2e7d32;
       border: none;
       border-radius: 12px;
-      font-size: 1.08rem;
-      font-weight: 700;
-      font-family: inherit;
       cursor: pointer;
-      background: var(--accent);
-      color: #fff;
-      transition: opacity 0.2s;
+      transition: background 0.2s;
     }
-    button:disabled { background: #b9b2a6; cursor: not-allowed; }
-    .msg {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      display: none;
-    }
-    .msg.err { background: var(--err-bg); color: var(--err-text); border: 1px solid #e6b8b8; }
-    .msg.info { background: #eaf3f7; color: var(--primary-dark); border: 1px solid #bddae5; }
+    .submit-btn:hover { background: #256428; }
+    .submit-btn:disabled { background: #9e9e9e; cursor: not-allowed; }
 
-    /* 電子識別卡 */
-    .pass-card {
-      text-align: center;
-      display: none;
-    }
-    .pass-badge {
-      display: inline-block;
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      font-weight: 700;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 1rem;
-      margin-bottom: 12px;
-    }
-    .pass-name {
-      font-size: 1.85rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin: 4px 0 2px;
-    }
-    .pass-area {
-      font-size: 1rem;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-    .pass-info {
-      background: #f9f7f2;
-      border: 1px dashed var(--border);
+    /* 結果卡片 */
+    .result-card {
+      margin-top: 20px;
+      padding: 16px;
       border-radius: 12px;
-      padding: 14px 16px;
-      text-align: left;
-      margin-bottom: 16px;
+      display: none;
+      line-height: 1.6;
     }
-    .pass-row {
+    .result-card.success {
+      display: block;
+      background: #edf7ed;
+      border: 1.5px solid #66bb6a;
+      color: #1b5e20;
+    }
+    .result-card.warning {
+      display: block;
+      background: #fff8e1;
+      border: 1.5px solid #ffb300;
+      color: #8d6e00;
+    }
+    .result-card.error {
+      display: block;
+      background: #ffebee;
+      border: 1.5px solid #ef5350;
+      color: #b71c1c;
+    }
+    .result-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .profile-box {
+      margin-top: 10px;
+      padding: 12px;
+      background: rgba(255,255,255,0.75);
+      border-radius: 8px;
+      font-size: 14px;
+      color: #222;
+    }
+    .profile-row {
       display: flex;
       justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px solid #eee9df;
-      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e0e0e0;
     }
-    .pass-row:last-child { border-bottom: none; }
-    .pass-label { color: var(--muted); font-size: 0.92rem; white-space: nowrap; }
-    .pass-val { font-weight: 700; text-align: right; color: var(--text); }
-    .tip {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
+    .profile-row:last-child { border-bottom: none; }
+    .profile-label { color: #666; font-weight: 600; }
+    .profile-val { font-weight: 700; text-align: right; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>先天 vs. 瑞周天曉青年遊學營｜報到</h1>
-    <p>116.02.27–28 安東道場・個人手機自助報到（限本人）</p>
-  </header>
-
   <div class="container">
-    <!-- 報到表單 -->
-    <section class="panel" id="checkinFormPanel">
-      <p style="margin-top:0; color:#5d6a72; font-size:0.95rem;">
-        請輸入您的<strong>姓名</strong>與<strong>所屬區域</strong>完成報到。成功後本手機將直接顯示您的電子識別卡。
-      </p>
-      <form id="checkinForm">
-        <label for="nameInput">姓名 *</label>
-        <input type="text" id="nameInput" required placeholder="請輸入中文全名" autocomplete="name" />
+    <a href="./index.html" class="back-link">← 返回報名首頁</a>
+    <h1>青年小會師｜自助報到</h1>
+    <p class="subtitle">請先確認上方報到日期，再輸入姓名與區域完成報到。</p>
 
-        <label for="areaSelect">所屬區域 *</label>
-        <select id="areaSelect" required>
+    <!-- 2/27 & 2/28 場次切換按鈕 -->
+    <div class="day-tabs">
+      <button type="button" class="day-btn" id="btn227" onclick="selectDay('2/27')">
+        2/27 報到
+        <small>先天單位活動</small>
+      </button>
+      <button type="button" class="day-btn active" id="btn228" onclick="selectDay('2/28')">
+        2/28 報到
+        <small>安東道場會師</small>
+      </button>
+    </div>
+
+    <form id="checkinForm">
+      <div class="form-group">
+        <label for="checkinArea">所屬區域</label>
+        <select id="checkinArea" required>
           <option value="">請選擇區域</option>
           <option value="板橋區">板橋區</option>
           <option value="三重區">三重區</option>
@@ -171,118 +195,122 @@
           <option value="雙溪區">雙溪區</option>
           <option value="其他區域">其他區域</option>
         </select>
-
-        <button type="submit" id="btnCheckin">確認完成報到</button>
-      </form>
-      <div id="statusMsg" class="msg"></div>
-    </section>
-
-    <!-- 已報到電子識別卡 -->
-    <section class="panel pass-card" id="passPanel">
-      <div class="pass-badge">✅ 已完成本人報到</div>
-      <div class="pass-name" id="pName"></div>
-      <div class="pass-area" id="pArea"></div>
-      <div class="pass-info">
-        <div class="pass-row">
-          <span class="pass-label">組別編號</span>
-          <span class="pass-val" id="pTeamNo"></span>
-        </div>
-        <div class="pass-row">
-          <span class="pass-label">對應十組</span>
-          <span class="pass-val" id="pGroup"></span>
-        </div>
-        <div class="pass-row">
-          <span class="pass-label">參與議題</span>
-          <span class="pass-val" id="pTopic"></span>
-        </div>
-        <div class="pass-row">
-          <span class="pass-label">角色</span>
-          <span class="pass-val" id="pRole"></span>
-        </div>
-        <div class="pass-row">
-          <span class="pass-label">報到時間</span>
-          <span class="pass-val" id="pTime"></span>
-        </div>
       </div>
-      <div class="tip">歡迎蒞臨！建議截圖保存此畫面，方便查找組別與座位。</div>
-    </section>
+
+      <div class="form-group">
+        <label for="checkinName">姓名</label>
+        <input type="text" id="checkinName" placeholder="請輸入完整姓名" required />
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">確認完成 2/28 報到</button>
+    </form>
+
+    <!-- 報到結果提示卡片 -->
+    <div id="resultCard" class="result-card"></div>
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbya-ShbZbS45hxdJxMs2f2ftmtr2ml8IeL3h3Ri8Jqx-1P7mnj25jwBq06ZDEVlzRSZ/exec';
-    const STORAGE_KEY = 'youth_2027_checked_profile';
+    // ★ 請換成您的 youth-2027 Apps Script 部署網址
+    const GAS_API_URL = 'https://script.google.com/macros/s/您的部署ID/exec';
 
-    const formPanel = document.getElementById('checkinFormPanel');
-    const passPanel = document.getElementById('passPanel');
-    const statusMsg = document.getElementById('statusMsg');
+    let currentDay = '2/28';
 
-    function showPass(profile) {
-      document.getElementById('pName').textContent = profile.name || '';
-      document.getElementById('pArea').textContent = profile.area || '';
-      document.getElementById('pTeamNo').textContent = profile.teamNo || '待現場分配';
-      document.getElementById('pGroup').textContent = profile.group || '-';
-      document.getElementById('pTopic').textContent = profile.topic || '-';
-      document.getElementById('pRole').textContent = profile.role || '-';
-      document.getElementById('pTime').textContent = profile.time || '-';
-      formPanel.style.display = 'none';
-      passPanel.style.display = 'block';
+    // 自動依當天日期預設場次（2027/02/27 預設亮起 2/27，其他預設 2/28）
+    function autoInitDay() {
+      const today = new Date();
+      const is227 = (today.getMonth() + 1 === 2 && today.getDate() === 27);
+      selectDay(is227 ? '2/27' : '2/28');
     }
 
-    function showMsg(type, text) {
-      statusMsg.className = 'msg ' + type;
-      statusMsg.textContent = text;
-      statusMsg.style.display = 'block';
+    function selectDay(day) {
+      currentDay = day;
+      document.getElementById('btn227').classList.toggle('active', day === '2/27');
+      document.getElementById('btn228').classList.toggle('active', day === '2/28');
+      document.getElementById('submitBtn').textContent = `確認完成 ${day} 報到`;
+
+      // 切換日期時清空上一筆提示卡片
+      const card = document.getElementById('resultCard');
+      card.className = 'result-card';
+      card.innerHTML = '';
     }
 
-    // 若本手機已完成報到，直接鎖定顯示本人電子識別卡
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        showPass(JSON.parse(saved));
-      }
-    } catch (e) {}
+    function showResult(type, title, htmlBody) {
+      const card = document.getElementById('resultCard');
+      card.className = `result-card ${type}`;
+      card.innerHTML = `<div class="result-title">${title}</div>${htmlBody}`;
+    }
 
     document.getElementById('checkinForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('nameInput').value.trim();
-      const area = document.getElementById('areaSelect').value.trim();
-      const btn = document.getElementById('btnCheckin');
+      const area = document.getElementById('checkinArea').value.trim();
+      const name = document.getElementById('checkinName').value.trim();
+      const btn = document.getElementById('submitBtn');
 
-      if (!name || !area) {
-        showMsg('err', '請填寫姓名並選擇所屬區域');
+      if (!area || !name) {
+        showResult('error', '資料未填寫完整', '請選擇所屬區域並輸入姓名。');
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = '報到處理中...';
-      showMsg('info', '正在核對您的報名資料，請稍候...');
+      btn.textContent = '查詢與報到中...';
 
       try {
-        const res = await fetch(API_URL, {
+        const res = await fetch(GAS_API_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'selfCheckin',
-            name: name,
-            area: area
+            day: currentDay,
+            area: area,
+            name: name
           })
         });
         const data = await res.json();
-        if (data.ok && data.profile) {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.profile));
-          } catch (e) {}
-          showPass(data.profile);
-        } else {
-          showMsg('err', data.message || '報到失敗，請洽服務台協助。');
+
+        if (!data.ok) {
+          // 未報名當天場次（wrongSession）用黃色警示，其他錯誤用紅色
+          if (data.wrongSession) {
+            showResult('warning', '⚠️ 場次不符', `<div>${data.message}</div>`);
+          } else {
+            showResult('error', '查無報到資料', `<div>${data.message}</div>`);
+          }
+          return;
         }
+
+        const p = data.profile;
+        const isAlready = data.alreadyChecked;
+        const title = isAlready
+          ? `✅ 您已完成 ${data.day} 報到`
+          : `🎉 ${data.day} 報到成功！`;
+
+        let detailRows = `
+          <div class="profile-row"><span class="profile-label">姓名</span><span class="profile-val">${p.name}</span></div>
+          <div class="profile-row"><span class="profile-label">區域</span><span class="profile-val">${p.area}</span></div>
+          <div class="profile-row"><span class="profile-label">報到時間</span><span class="profile-val">${p.time}</span></div>
+        `;
+
+        // 2/28 安東道場會師額外顯示組別、議題、角色與組號
+        if (data.day === '2/28') {
+          if (p.group) detailRows += `<div class="profile-row"><span class="profile-label">功能組別</span><span class="profile-val">${p.group}</span></div>`;
+          if (p.topic) detailRows += `<div class="profile-row"><span class="profile-label">參與議題</span><span class="profile-val">${p.topic}</span></div>`;
+          if (p.role) detailRows += `<div class="profile-row"><span class="profile-label">角色</span><span class="profile-val">${p.role}</span></div>`;
+          if (p.teamNo) detailRows += `<div class="profile-row"><span class="profile-label">組號</span><span class="profile-val">${p.teamNo}</span></div>`;
+        }
+
+        showResult(
+          isAlready ? 'warning' : 'success',
+          title,
+          `<div>${isAlready ? '無需重複操作，以下是您的報到資訊：' : '歡迎參加，請截圖保留以下資訊：'}</div>
+           <div class="profile-box">${detailRows}</div>`
+        );
       } catch (err) {
-        showMsg('err', '連線異常，請確認網路後再試一次。');
+        showResult('error', '連線發生錯誤', `請確認網路狀態後再試一次。（${err.message}）`);
       } finally {
         btn.disabled = false;
-        btn.textContent = '確認完成報到';
+        btn.textContent = `確認完成 ${currentDay} 報到`;
       }
     });
+
+    autoInitDay();
   </script>
 </body>
 </html>
