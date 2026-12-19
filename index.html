@@ -250,6 +250,53 @@
       margin-bottom: 5px;
       color: var(--primary-dark);
     }
+
+    /* ★ 新增：參加場次勾選卡片樣式 */
+    .session-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .session-card {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fafafa;
+      transition: all 0.2s;
+      margin-bottom: 0;
+    }
+    .session-card:has(input:checked) {
+      border-color: var(--primary);
+      background: #eef6f8;
+    }
+    .session-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .session-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .session-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--primary-dark);
+    }
+    .session-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
     /* 新朋友個資與團保區塊樣式 */
     .newcomer-box {
       background: #fffaf2;
@@ -285,16 +332,16 @@
 </head>
 <body>
   <header>
-    <a href="./checkin.html" class="checkin-nav-btn">2/28 自助報到 →</a>
+    <a href="./checkin.html" class="checkin-nav-btn">2/27–28 自助報到 →</a>
     <h1>先天 vs. 瑞周天曉青年遊學營</h1>
-    <p>116.02.28 安東道場｜十組功能分工・50 組共 250 人</p>
+    <p>116.02.27 先天活動・02.28 安東道場｜十組功能分工・50 組共 250 人</p>
   </header>
 
   <div class="container">
     <!-- 總進度 -->
     <section class="panel">
       <div class="progress-wrap">
-        <span>全體報名即時進度</span>
+        <span>全體報名即時進度（2/28 會師）</span>
         <span id="totalProgressText">載入名額中...</span>
       </div>
       <div class="progress-bar">
@@ -314,7 +361,7 @@
 
     <!-- 步驟 2：挑選十組分工與議題 -->
     <section class="panel">
-      <h2>步驟 2｜選擇您想參與的議題（點擊卡片）</h2>
+      <h2>步驟 2｜選擇您想參與的議題（2/28 會師・點擊卡片）</h2>
       <div class="filter-bar">
         <button type="button" class="chip active" data-filter="all">全部顯示 (14)</button>
         <button type="button" class="chip" data-filter="open">僅看尚有名額</button>
@@ -326,6 +373,27 @@
     <section class="panel">
       <h2>步驟 3｜確認資料並送出報名</h2>
       <form id="signupForm">
+        <!-- ★ 新增：參加場次（可複選） -->
+        <div>
+          <label>參加場次 *（可複選）</label>
+          <div class="session-group">
+            <label class="session-card">
+              <input type="checkbox" name="sessions" value="2/27" id="sess227" checked />
+              <div class="session-info">
+                <span class="session-title">2/27（六）先天單位活動</span>
+                <span class="session-desc">單位內部集合與活動</span>
+              </div>
+            </label>
+            <label class="session-card">
+              <input type="checkbox" name="sessions" value="2/28" id="sess228" checked />
+              <div class="session-info">
+                <span class="session-title">2/28（日）安東道場小會師</span>
+                <span class="session-desc">與瑞周天曉會師・十組議題交流</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
         <div class="form-grid">
           <div>
             <label for="formName">姓名 *</label>
@@ -348,7 +416,7 @@
               <option value="其他區域">其他區域</option>
             </select>
           </div>
-          <div>
+          <div id="topicFieldWrap">
             <label for="formTopic">已選擇議題 *</label>
             <input type="text" id="formTopic" readonly required placeholder="請點選上方議題卡片" />
           </div>
@@ -443,6 +511,27 @@
     const totalProgressText = document.getElementById('totalProgressText');
     const totalProgressFill = document.getElementById('totalProgressFill');
 
+    // ★ 新增：監聽 2/28 勾選狀態，連動議題欄位
+    const sess227 = document.getElementById('sess227');
+    const sess228 = document.getElementById('sess228');
+    const topicFieldWrap = document.getElementById('topicFieldWrap');
+    const formTopicInput = document.getElementById('formTopic');
+
+    function syncTopicWithSession() {
+      if (sess228.checked) {
+        topicFieldWrap.style.opacity = '1';
+        formTopicInput.required = true;
+        if (formTopicInput.value === '僅參加 2/27（不參加會師）') {
+          formTopicInput.value = selectedTopic || '';
+        }
+      } else {
+        topicFieldWrap.style.opacity = '0.55';
+        formTopicInput.required = false;
+        formTopicInput.value = '僅參加 2/27（不參加會師）';
+      }
+    }
+    sess228.addEventListener('change', syncTopicWithSession);
+
     function showBox(el, type, html) {
       el.className = 'status-box status-' + type;
       el.innerHTML = html;
@@ -495,7 +584,9 @@
         if (!isFull) {
           card.addEventListener('click', () => {
             selectedTopic = t.topic;
-            document.getElementById('formTopic').value = t.topic;
+            sess228.checked = true;
+            syncTopicWithSession();
+            formTopicInput.value = t.topic;
             renderTopics();
           });
         }
@@ -544,7 +635,8 @@
         }
         if (data.alreadySignedUp) {
           setNewcomerFieldsVisible(false);
-          showBox(statusEl, 'warn', `您已完成報名囉！目前登記議題為：<strong>${data.signedTopic}</strong>。若需調整請聯繫組長或管理員。`);
+          const sessNote = data.signedSessions ? `（場次：${data.signedSessions}）` : '';
+          showBox(statusEl, 'warn', `您已完成報名囉！目前登記議題為：<strong>${data.signedTopic}</strong>${sessNote}。若需調整請聯繫組長或管理員。`);
         } else if (data.found) {
           lookupMeta.identity = '113/115年既有名單';
           lookupMeta.history113 = data.history113 || '';
@@ -561,13 +653,13 @@
           let extra = '';
           if (data.history113) extra += `<br>113年曾參與主題：<strong>${data.history113}</strong>${data.roleNote ? '（' + data.roleNote + '）' : ''}`;
           if (data.history115) extra += `<br>115年大會師論壇：<strong>${data.history115}</strong>`;
-          showBox(statusEl, 'ok', `歡迎回來，<strong>${name}</strong>！已為您帶入過往紀錄${extra}。<br>請在下方點選想報名的議題。`);
+          showBox(statusEl, 'ok', `歡迎回來，<strong>${name}</strong>！已為您帶入過往紀錄${extra}。<br>請在下方點選想報名的議題與參加場次。`);
         } else {
           if (isFromWinter) {
             lookupMeta.identity = '116冬令營連動報名';
             lookupMeta.history113 = '';
             setNewcomerFieldsVisible(false);
-            showBox(statusEl, 'ok', `歡迎 <strong>${name}</strong>！已收到您的冬令營團保資料，免再重填身分證與生日，請直接選擇「議題」送出即可。`);
+            showBox(statusEl, 'ok', `歡迎 <strong>${name}</strong>！已收到您的冬令營團保資料，免再重填身分證與生日，請直接選擇「議題」與「場次」送出即可。`);
           } else {
             lookupMeta.identity = '新血／未查得紀錄';
             lookupMeta.history113 = '';
@@ -584,12 +676,24 @@
       e.preventDefault();
       const submitStatus = document.getElementById('submitStatus');
       const btn = document.getElementById('btnSubmit');
-      const topic = document.getElementById('formTopic').value.trim();
+
+      // ★ 收集參加場次
+      const selectedSessions = [];
+      if (sess227.checked) selectedSessions.push('2/27');
+      if (sess228.checked) selectedSessions.push('2/28');
+      if (selectedSessions.length === 0) {
+        showBox(submitStatus, 'warn', '請至少勾選一天「參加場次」（2/27 或 2/28）！');
+        return;
+      }
+      const sessionsStr = selectedSessions.join(', ');
+      const has228 = selectedSessions.includes('2/28');
+
+      const topic = has228 ? formTopicInput.value.trim() : '僅參加 2/27（不參加會師）';
       const name = document.getElementById('formName').value.trim();
       const area = document.getElementById('formArea').value.trim();
 
-      if (!topic) {
-        showBox(submitStatus, 'warn', '請先在上方步驟 2 點選一個議題卡片！');
+      if (has228 && !topic) {
+        showBox(submitStatus, 'warn', '報名 2/28 安東道場會師，請先在上方步驟 2 點選一個議題卡片！');
         return;
       }
 
@@ -599,7 +703,7 @@
         return;
       }
 
-      const topicDef = TOPIC_META.find(t => t.topic === topic);
+      const topicDef = has228 ? TOPIC_META.find(t => t.topic === topic) : null;
       btn.disabled = true;
       btn.textContent = '送出報名中...';
       showBox(submitStatus, 'info', '正在寫入報名資料，請稍候...');
@@ -611,6 +715,7 @@
           body: JSON.stringify({
             name,
             area,
+            sessions: sessionsStr, // ★ 新增：傳給後端寫入 T 欄
             identity: lookupMeta.identity,
             history113: lookupMeta.history113,
             group: topicDef ? topicDef.group : '',
@@ -629,7 +734,10 @@
           if (data.counts) currentCounts = data.counts;
           updateProgress();
           renderTopics();
-          showBox(submitStatus, 'ok', `🎉 報名成功！<strong>${name}</strong> 已加入「<strong>${topicDef.group}｜${topic}</strong>」。`);
+          const msg = has228
+            ? `🎉 報名成功！<strong>${name}</strong>（場次：${sessionsStr}）已加入「<strong>${topicDef.group}｜${topic}</strong>」。`
+            : `🎉 報名成功！<strong>${name}</strong> 已登記參加 <strong>2/27 先天單位活動</strong>。`;
+          showBox(submitStatus, 'ok', msg);
           document.getElementById('formNote').value = '';
         } else {
           showBox(submitStatus, 'err', data.message || '報名失敗，請稍後再試。');
