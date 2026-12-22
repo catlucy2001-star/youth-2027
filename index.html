@@ -45,10 +45,17 @@
       font-size: 0.98rem;
       opacity: 0.92;
     }
-    .checkin-nav-btn {
+    /* 右上角導覽按鈕群 */
+    .header-nav {
       position: absolute;
       top: 14px;
       right: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .checkin-nav-btn {
       background: rgba(255, 255, 255, 0.18);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.55);
@@ -57,14 +64,24 @@
       font-size: 0.88rem;
       font-weight: 700;
       text-decoration: none;
+      cursor: pointer;
       transition: background 0.2s;
+      font-family: inherit;
     }
     .checkin-nav-btn:hover {
       background: var(--accent);
       border-color: var(--accent);
     }
-    @media (max-width: 520px) {
-      header { padding-top: 52px; }
+    .child-nav-btn {
+      background: rgba(217, 130, 43, 0.92);
+      border-color: rgba(255, 255, 255, 0.7);
+    }
+    .child-nav-btn:hover {
+      background: #c06e1e;
+    }
+    @media (max-width: 640px) {
+      header { padding-top: 62px; }
+      .header-nav { left: 10px; right: 10px; justify-content: center; }
     }
     .container {
       max-width: 960px;
@@ -146,6 +163,17 @@
       background: #b9b2a6;
       cursor: not-allowed;
     }
+    .btn-child-inline {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+    .btn-child-inline:hover { background: #c06e1e; }
     .status-box {
       margin-top: 12px;
       padding: 12px 14px;
@@ -251,7 +279,7 @@
       color: var(--primary-dark);
     }
 
-    /* ★ 新增：參加場次勾選卡片樣式 */
+    /* 參加場次勾選卡片樣式 */
     .session-group {
       display: flex;
       gap: 10px;
@@ -321,6 +349,67 @@
       color: var(--primary);
       margin-top: 4px;
     }
+
+    /* ★ 兒童獨立報名彈窗樣式 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 40, 50, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      position: relative;
+      border-top: 6px solid var(--accent);
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #f2eee6;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 1.15rem;
+      line-height: 34px;
+      text-align: center;
+    }
+    .modal-close:hover { background: #e3dcd0; }
+    .modal-badge {
+      display: inline-block;
+      background: #fff3e0;
+      color: #b45d0b;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .modal-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.28rem;
+      color: var(--primary-dark);
+    }
+    .modal-sub {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
     .hidden { display: none !important; }
     .footer-note {
       text-align: center;
@@ -332,7 +421,10 @@
 </head>
 <body>
   <header>
-    <a href="./checkin.html" class="checkin-nav-btn">2/27–28 自助報到 →</a>
+    <div class="header-nav">
+      <button type="button" class="checkin-nav-btn child-nav-btn" id="btnOpenChildModal">👶 兒童報名（保險用）</button>
+      <a href="./checkin.html" class="checkin-nav-btn">2/27–28 自助報到 →</a>
+    </div>
     <h1>先天 vs. 瑞周天曉青年遊學營</h1>
     <p>116.02.27 先天活動・02.28 安東道場｜十組功能分工・50 組共 250 人</p>
   </header>
@@ -373,7 +465,7 @@
     <section class="panel">
       <h2>步驟 3｜確認資料並送出報名</h2>
       <form id="signupForm">
-        <!-- ★ 新增：參加場次（可複選） -->
+        <!-- 參加場次（可複選） -->
         <div>
           <label>參加場次 *（可複選）</label>
           <div class="session-group">
@@ -478,6 +570,68 @@
     <div class="footer-note">先天道院青年服務團｜資料即時同步至 Google 試算表</div>
   </div>
 
+  <!-- ★ 兒童獨立報名彈窗（寫入私密試算表，不計入 250 人名額） -->
+  <div id="childModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="childModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="btnCloseChildModal" aria-label="關閉">×</button>
+      <span class="modal-badge">🔒 私密表單・不計入 250 人名額</span>
+      <h3 id="childModalTitle">👶 同行兒童報名（團體保險專用）</h3>
+      <p class="modal-sub">此資料將直接加密寫入「保險專用私密試算表」，<strong>不會</strong>出現在公開名單中，也不佔用大人的功能分工名額。</p>
+
+      <form id="childForm">
+        <div class="form-grid">
+          <div>
+            <label for="childParentName">同行家長姓名 *</label>
+            <input type="text" id="childParentName" required placeholder="例如：許玉鈴" />
+          </div>
+          <div>
+            <label for="childRegion">所屬區域 *</label>
+            <select id="childRegion" required>
+              <option value="">請選擇區域</option>
+              <option value="板橋區">板橋區</option>
+              <option value="三重區">三重區</option>
+              <option value="松山區">松山區</option>
+              <option value="士林區">士林區</option>
+              <option value="萬華區">萬華區</option>
+              <option value="新店區">新店區</option>
+              <option value="樹林區">樹林區</option>
+              <option value="林口區">林口區</option>
+              <option value="中南區">中南區</option>
+              <option value="雙溪區">雙溪區</option>
+              <option value="其他區域">其他區域</option>
+            </select>
+          </div>
+          <div>
+            <label for="childParentPhone">家長聯絡手機</label>
+            <input type="tel" id="childParentPhone" maxlength="10" placeholder="例如：0912345678" />
+          </div>
+          <div>
+            <label for="childName">兒童中文姓名 *</label>
+            <input type="text" id="childName" required placeholder="請輸入孩子姓名" />
+          </div>
+          <div>
+            <label for="childIdNumber">兒童身分證字號（團保必填） *</label>
+            <input type="text" id="childIdNumber" maxlength="10" required placeholder="例如：F123456789" style="text-transform: uppercase;" />
+          </div>
+          <div>
+            <label for="childBirthday">兒童出生年月日（團保必填） *</label>
+            <input type="text" id="childBirthday" maxlength="10" inputmode="numeric" required
+              placeholder="例如：2018/05/20"
+              pattern="\d{4}[/\-]\d{2}[/\-]\d{2}"
+              title="請輸入 4 碼西元年/月/日，例如 2018/05/20" />
+            <div class="field-hint">請輸入西元年，格式如：2018/05/20</div>
+          </div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label for="childNote">備註（年齡、素食餐具／兒童座椅、過敏原等）</label>
+          <textarea id="childNote" rows="2" placeholder="無特殊需求可留空"></textarea>
+        </div>
+        <button type="submit" class="btn-accent" id="btnSubmitChild">送出兒童保險資料</button>
+        <div id="childSubmitStatus" class="status-box"></div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbya-ShbZbS45hxdJxMs2f2ftmtr2ml8IeL3h3Ri8Jqx-1P7mnj25jwBq06ZDEVlzRSZ/exec';
 
@@ -511,7 +665,7 @@
     const totalProgressText = document.getElementById('totalProgressText');
     const totalProgressFill = document.getElementById('totalProgressFill');
 
-    // ★ 新增：監聽 2/28 勾選狀態，連動議題欄位
+    // 監聽 2/28 勾選狀態，連動議題欄位
     const sess227 = document.getElementById('sess227');
     const sess228 = document.getElementById('sess228');
     const topicFieldWrap = document.getElementById('topicFieldWrap');
@@ -551,6 +705,77 @@
         ids.forEach(id => document.getElementById(id).required = false);
       }
     }
+
+    // ★ 兒童獨立報名彈窗控制
+    const childModal = document.getElementById('childModal');
+    const childSubmitStatus = document.getElementById('childSubmitStatus');
+
+    function openChildModal(prefillParent = false) {
+      childSubmitStatus.style.display = 'none';
+      if (prefillParent) {
+        const pName = document.getElementById('formName').value.trim();
+        const pArea = document.getElementById('formArea').value.trim();
+        const pPhone = document.getElementById('formPhone').value.trim();
+        if (pName) document.getElementById('childParentName').value = pName;
+        if (pArea) document.getElementById('childRegion').value = pArea;
+        if (pPhone) document.getElementById('childParentPhone').value = pPhone;
+      }
+      childModal.classList.remove('hidden');
+    }
+
+    document.getElementById('btnOpenChildModal').addEventListener('click', () => openChildModal(true));
+    document.getElementById('btnCloseChildModal').addEventListener('click', () => childModal.classList.add('hidden'));
+    childModal.addEventListener('click', (e) => {
+      if (e.target === childModal) childModal.classList.add('hidden');
+    });
+
+    // ★ 兒童報名表單送出
+    document.getElementById('childForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitChild');
+      const childId = document.getElementById('childIdNumber').value.trim().toUpperCase();
+
+      if (!/^[A-Z][1289]\d{8}$/.test(childId)) {
+        showBox(childSubmitStatus, 'warn', '身分證字號格式不正確（請輸入 1 碼英文字母＋9 碼數字），請確認後再送出！');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '送出中...';
+      showBox(childSubmitStatus, 'info', '正在安全寫入私密保險表，請稍候...');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'register_child',
+            parentName: document.getElementById('childParentName').value.trim(),
+            parentPhone: document.getElementById('childParentPhone').value.trim(),
+            region: document.getElementById('childRegion').value.trim(),
+            childName: document.getElementById('childName').value.trim(),
+            childIdNumber: childId,
+            childBirthday: document.getElementById('childBirthday').value.trim(),
+            note: document.getElementById('childNote').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showBox(childSubmitStatus, 'ok', `✅ ${data.message}<br>若還有下一位兒童要報名，可直接修改下方兒童資料再次送出。`);
+          document.getElementById('childName').value = '';
+          document.getElementById('childIdNumber').value = '';
+          document.getElementById('childBirthday').value = '';
+          document.getElementById('childNote').value = '';
+        } else {
+          showBox(childSubmitStatus, 'err', data.message || '送出失敗，請稍後再試。');
+        }
+      } catch (err) {
+        showBox(childSubmitStatus, 'err', '連線異常，請稍後再試或檢查 Apps Script 部署權限。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '送出兒童保險資料';
+      }
+    });
 
     function updateProgress() {
       const total = 250;
@@ -677,7 +902,6 @@
       const submitStatus = document.getElementById('submitStatus');
       const btn = document.getElementById('btnSubmit');
 
-      // ★ 收集參加場次
       const selectedSessions = [];
       if (sess227.checked) selectedSessions.push('2/27');
       if (sess228.checked) selectedSessions.push('2/28');
@@ -715,7 +939,7 @@
           body: JSON.stringify({
             name,
             area,
-            sessions: sessionsStr, // ★ 新增：傳給後端寫入 T 欄
+            sessions: sessionsStr,
             identity: lookupMeta.identity,
             history113: lookupMeta.history113,
             group: topicDef ? topicDef.group : '',
@@ -734,9 +958,10 @@
           if (data.counts) currentCounts = data.counts;
           updateProgress();
           renderTopics();
-          const msg = has228
+          const msg = (has228
             ? `🎉 報名成功！<strong>${name}</strong>（場次：${sessionsStr}）已加入「<strong>${topicDef.group}｜${topic}</strong>」。`
-            : `🎉 報名成功！<strong>${name}</strong> 已登記參加 <strong>2/27 先天單位活動</strong>。`;
+            : `🎉 報名成功！<strong>${name}</strong> 已登記參加 <strong>2/27 先天單位活動</strong>。`)
+            + `<br>若有同行兒童需統一辦理保險（不計入 250 人名額）：<br><button type="button" class="btn-child-inline" onclick="openChildModal(true)">➕ 幫同行兒童報名</button>`;
           showBox(submitStatus, 'ok', msg);
           document.getElementById('formNote').value = '';
         } else {
@@ -751,7 +976,6 @@
     });
 
     loadStatus();
-    // 自動接收冬令營帶過來的姓名與區域參數（例如 ?name=許玉鈴&area=板橋&from=winter）
     const preName = (params.get('name') || '').trim();
     const preArea = (params.get('area') || '').trim();
     if (preName) {
