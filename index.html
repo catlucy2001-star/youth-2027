@@ -513,14 +513,14 @@
             <input type="text" id="formTopic" readonly required placeholder="請點選上方議題卡片" />
           </div>
           <div>
-           <div>
-   <label for="formRole">角色意願</label>
-  <select id="formRole">
-    <option value="組員（一起交流學習）">組員（一起交流學習）</option>
-    <option value="組長（願意帶 4 位夥伴同行）">組長（願意帶 4 位夥伴同行）</option>
-    <option value="點傳師（慈悲蒞臨／免選議題）">點傳師（慈悲蒞臨／免選議題）</option>
-  </select>
-</div>
+            <label for="formRole">角色意願</label>
+            <select id="formRole">
+              <option value="組員（一起交流學習）">組員（一起交流學習）</option>
+              <option value="組長（願意帶 4 位夥伴同行）">組長（願意帶 4 位夥伴同行）</option>
+              <option value="點傳師（慈悲蒞臨／免選議題）">點傳師（慈悲蒞臨／免選議題）</option>
+            </select>
+          </div>
+        </div>
 
         <!-- 新朋友專用：聯絡與團體保險資料（查無紀錄時自動展開） -->
         <div id="newcomerSection" class="newcomer-box hidden">
@@ -666,17 +666,30 @@
     const totalProgressText = document.getElementById('totalProgressText');
     const totalProgressFill = document.getElementById('totalProgressFill');
 
-    // 監聽 2/28 勾選狀態，連動議題欄位
+    // 監聽 2/28 勾選狀態與角色意願，連動議題欄位
     const sess227 = document.getElementById('sess227');
     const sess228 = document.getElementById('sess228');
     const topicFieldWrap = document.getElementById('topicFieldWrap');
     const formTopicInput = document.getElementById('formTopic');
+    const formRole = document.getElementById('formRole');
+
+    function isMasterRole() {
+      return formRole.value.includes('點傳師');
+    }
 
     function syncTopicWithSession() {
-      if (sess228.checked) {
+      if (isMasterRole()) {
+        // 點傳師：免選議題卡片
+        topicFieldWrap.style.opacity = '0.65';
+        formTopicInput.required = false;
+        formTopicInput.value = '點傳師（慈悲蒞臨・免選議題）';
+      } else if (sess228.checked) {
         topicFieldWrap.style.opacity = '1';
         formTopicInput.required = true;
-        if (formTopicInput.value === '僅參加 2/27（不參加會師）') {
+        if (
+          formTopicInput.value === '僅參加 2/27（不參加會師）' ||
+          formTopicInput.value === '點傳師（慈悲蒞臨・免選議題）'
+        ) {
           formTopicInput.value = selectedTopic || '';
         }
       } else {
@@ -685,7 +698,9 @@
         formTopicInput.value = '僅參加 2/27（不參加會師）';
       }
     }
+
     sess228.addEventListener('change', syncTopicWithSession);
+    formRole.addEventListener('change', syncTopicWithSession);
 
     function showBox(el, type, html) {
       el.className = 'status-box status-' + type;
@@ -812,7 +827,9 @@
             selectedTopic = t.topic;
             sess228.checked = true;
             syncTopicWithSession();
-            formTopicInput.value = t.topic;
+            if (!isMasterRole()) {
+              formTopicInput.value = t.topic;
+            }
             renderTopics();
           });
         }
@@ -912,12 +929,16 @@
       }
       const sessionsStr = selectedSessions.join(', ');
       const has228 = selectedSessions.includes('2/28');
+      const isMaster = isMasterRole();
 
-      const topic = has228 ? formTopicInput.value.trim() : '僅參加 2/27（不參加會師）';
+      const topic = isMaster
+        ? '點傳師（慈悲蒞臨・免選議題）'
+        : (has228 ? formTopicInput.value.trim() : '僅參加 2/27（不參加會師）');
       const name = document.getElementById('formName').value.trim();
       const area = document.getElementById('formArea').value.trim();
 
-      if (has228 && !topic) {
+      // 只有「非點傳師」且報名 2/28 時，才強制要求選議題
+      if (has228 && !isMaster && !topic) {
         showBox(submitStatus, 'warn', '報名 2/28 安東道場會師，請先在上方步驟 2 點選一個議題卡片！');
         return;
       }
@@ -928,7 +949,7 @@
         return;
       }
 
-      const topicDef = has228 ? TOPIC_META.find(t => t.topic === topic) : null;
+      const topicDef = (has228 && !isMaster) ? TOPIC_META.find(t => t.topic === topic) : null;
       btn.disabled = true;
       btn.textContent = '送出報名中...';
       showBox(submitStatus, 'info', '正在寫入報名資料，請稍候...');
@@ -943,9 +964,9 @@
             sessions: sessionsStr,
             identity: lookupMeta.identity,
             history113: lookupMeta.history113,
-            group: topicDef ? topicDef.group : '',
+            group: isMaster ? '點傳師' : (topicDef ? topicDef.group : ''),
             topic,
-            role: document.getElementById('formRole').value,
+            role: formRole.value,
             note: document.getElementById('formNote').value.trim(),
             phone: needInsuranceFields ? document.getElementById('formPhone').value.trim() : '',
             gender: needInsuranceFields ? document.getElementById('formGender').value : '',
@@ -959,9 +980,11 @@
           if (data.counts) currentCounts = data.counts;
           updateProgress();
           renderTopics();
-          const msg = (has228
-            ? `🎉 報名成功！<strong>${name}</strong>（場次：${sessionsStr}）已加入「<strong>${topicDef.group}｜${topic}</strong>」。`
-            : `🎉 報名成功！<strong>${name}</strong> 已登記參加 <strong>2/27 先天單位活動</strong>。`)
+          const msg = (isMaster
+            ? `🎉 報名成功！恭迎 <strong>${name} 點傳師</strong> 慈悲蒞臨（場次：${sessionsStr}）。`
+            : (has228
+              ? `🎉 報名成功！<strong>${name}</strong>（場次：${sessionsStr}）已加入「<strong>${topicDef.group}｜${topic}</strong>」。`
+              : `🎉 報名成功！<strong>${name}</strong> 已登記參加 <strong>2/27 先天單位活動</strong>。`))
             + `<br>若有同行兒童需統一辦理保險（不計入 250 人名額）：<br><button type="button" class="btn-child-inline" onclick="openChildModal(true)">➕ 幫同行兒童報名</button>`;
           showBox(submitStatus, 'ok', msg);
           document.getElementById('formNote').value = '';
